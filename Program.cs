@@ -6,6 +6,7 @@ internal static class Program
 {
     // STAThread is required if you deploy using NativeAOT on Windows
     // See https://github.com/raylib-cs/raylib-cs/issues/301
+    public static bool isShowDebug = false;
     [System.STAThread]
     public static void Main()
     {
@@ -24,6 +25,7 @@ internal static class Program
         while (!Raylib.WindowShouldClose())
         {
             float dt = Raylib.GetFrameTime();
+            inventoryPlayer.Update(dt);
             inventoryPlayer.Input();
             rbz.Update(inventoryPlayer);
             cam.Target = (rbz.pos);
@@ -36,21 +38,34 @@ internal static class Program
                 Raylib.DrawText("Hello, world!", 400, 400, 20, Color.Black);
                 Raylib.EndMode2D();
             
-            Raylib.DrawText($"Speed: {rbz.speed}", 100, 600, 40, Color.Green);
-            Raylib.DrawText($"Shift: {Raylib.IsKeyDown(KeyboardKey.LeftShift)}", 500,560, 30, Color.Blue);
-            Raylib.DrawText($"W: {Raylib.IsKeyDown(KeyboardKey.W)}", 500,590, 30, Color.Blue);
-            Raylib.DrawText($"S: {Raylib.IsKeyDown(KeyboardKey.S)}", 500,620, 30, Color.Blue);
-            Raylib.DrawText($"A: {Raylib.IsKeyDown(KeyboardKey.A)}", 500,650, 30, Color.Blue);
-            Raylib.DrawText($"D: {Raylib.IsKeyDown(KeyboardKey.D)}", 500,680, 30, Color.Blue);
-            Raylib.DrawText($"TAB: {Raylib.IsKeyDown(KeyboardKey.Tab)}", 100,70, 30, Color.Blue);
-            Raylib.DrawText($"Q: {Raylib.IsKeyDown(KeyboardKey.Q)}", 100,100, 30, Color.Blue);
-            Raylib.DrawText($"E: {Raylib.IsKeyDown(KeyboardKey.E)}", 100,130, 30, Color.Blue);
-            Raylib.DrawText($"InvIsShow: {inventoryPlayer.invIsShow}", 100, 40, 30, Color.Red);
+            DebugGame(rbz, inventoryPlayer);
             inventoryPlayer.Draw();
             Raylib.EndDrawing();
         }
         rbz.Unload();
         inventoryPlayer.Unload();
         Raylib.CloseWindow();
+    }
+
+    public static void DebugGame(Player _player, Inventory _inventory)
+    {
+        
+        if(Raylib.IsKeyPressed(KeyboardKey.F5))
+            isShowDebug = !isShowDebug;
+        if(isShowDebug)
+        {
+        Raylib.DrawText($"Speed: {_player.speed}", 184, 680, 30, Color.Green);
+        Raylib.DrawText($"Shift: {Raylib.IsKeyDown(KeyboardKey.LeftShift)}", 50,560, 30, Color.Blue);
+        Raylib.DrawText($"W: {Raylib.IsKeyDown(KeyboardKey.W)}", 50,590, 30, Color.Blue);
+        Raylib.DrawText($"S: {Raylib.IsKeyDown(KeyboardKey.S)}", 50,620, 30, Color.Blue);
+        Raylib.DrawText($"A: {Raylib.IsKeyDown(KeyboardKey.A)}", 50,650, 30, Color.Blue);
+        Raylib.DrawText($"D: {Raylib.IsKeyDown(KeyboardKey.D)}", 50,680, 30, Color.Blue);
+        Raylib.DrawText($"TAB: {Raylib.IsKeyDown(KeyboardKey.Tab)}", 50,70, 30, Color.Blue);
+        Raylib.DrawText($"Q: {Raylib.IsKeyDown(KeyboardKey.Q)}", 50,100, 30, Color.Blue);
+        Raylib.DrawText($"E: {Raylib.IsKeyDown(KeyboardKey.E)}", 50,130, 30, Color.Blue);
+        Raylib.DrawText($"InvIsShow: {_inventory.invIsShow}", 50, 40, 30, Color.Red);
+        Raylib.DrawText($"SlotPosY: {_inventory.slotsDraw}", 50, 180, 20, Color.Red);
+        }
+        
     }
 }

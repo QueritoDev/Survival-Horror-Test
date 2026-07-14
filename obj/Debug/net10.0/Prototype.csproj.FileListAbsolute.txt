@@ -20,3 +20,4 @@ C:\Users\Kirito\Documents\PROJETO PROGRAMAÇÃO\RAYLIB POTENTE\HORROR GAME TEST\
 C:\Users\Kirito\Documents\PROJETO PROGRAMAÇÃO\RAYLIB POTENTE\HORROR GAME TEST\Prototype\obj\Debug\net10.0\Prototype.pdb
 C:\Users\Kirito\Documents\PROJETO PROGRAMAÇÃO\RAYLIB POTENTE\HORROR GAME TEST\Prototype\obj\Debug\net10.0\Prototype.genruntimeconfig.cache
 C:\Users\Kirito\Documents\PROJETO PROGRAMAÇÃO\RAYLIB POTENTE\HORROR GAME TEST\Prototype\obj\Debug\net10.0\ref\Prototype.dll
+C:\Users\Kirito\Documents\PROJETO PROGRAMAÇÃO\RAYLIB POTENTE\HORROR GAME TEST\Prototype\obj\Debug\net10.0\Prototype.sourcelink.json
