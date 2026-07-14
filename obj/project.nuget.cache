@@ -1,0 +1,10 @@
+{
+  "version": 2,
+  "dgSpecHash": "8rUqjtif/5Y=",
+  "success": true,
+  "projectFilePath": "C:\\Users\\Kirito\\Documents\\PROJETO PROGRAMAÇÃO\\RAYLIB POTENTE\\HORROR GAME TEST\\Prototype\\Prototype.csproj",
+  "expectedPackageFiles": [
+    "C:\\Users\\Kirito\\.nuget\\packages\\raylib-cs\\8.0.0\\raylib-cs.8.0.0.nupkg.sha512"
+  ],
+  "logs": []
+}
