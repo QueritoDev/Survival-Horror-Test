@@ -11,12 +11,14 @@ internal static class Program
     public static void Main()
     {
         
-        Raylib.InitWindow(1280, 720, "COD ZOMBIES TOP DOWN");
+        Raylib.InitWindow(1280, 720, "Survival Horror - Learning");
         Raylib.InitAudioDevice();
         Raylib.SetTargetFPS(100);
         Camera2D cam = new Camera2D();
         Player rbz = new Player(new Vector2(500,500));
-        Inventory inventoryPlayer = new Inventory();
+        Inventory inventory = new Inventory();
+        InventoryUI inventoryUI = new InventoryUI(ref inventory);
+        
         cam.Zoom = 1.7f;
         cam.Target = (rbz.pos);
         cam.Offset = new Vector2(640,360);
@@ -25,9 +27,9 @@ internal static class Program
         while (!Raylib.WindowShouldClose())
         {
             float dt = Raylib.GetFrameTime();
-            inventoryPlayer.Update(dt);
-            inventoryPlayer.Input();
-            rbz.Update(inventoryPlayer);
+            inventoryUI.Update(dt);
+            inventoryUI.Input();
+            rbz.Update(inventoryUI);
             cam.Target = (rbz.pos);
             
             Raylib.BeginDrawing();
@@ -38,16 +40,16 @@ internal static class Program
                 Raylib.DrawText("Hello, world!", 400, 400, 20, Color.Black);
                 Raylib.EndMode2D();
             
-            DebugGame(rbz, inventoryPlayer);
-            inventoryPlayer.Draw();
+            DebugGame(rbz, inventoryUI);
+            inventoryUI.Draw();
             Raylib.EndDrawing();
         }
         rbz.Unload();
-        inventoryPlayer.Unload();
+        inventoryUI.Unload();
         Raylib.CloseWindow();
     }
 
-    public static void DebugGame(Player _player, Inventory _inventory)
+    public static void DebugGame(Player _player, InventoryUI _inventory)
     {
         
         if(Raylib.IsKeyPressed(KeyboardKey.F5))
@@ -64,7 +66,6 @@ internal static class Program
         Raylib.DrawText($"Q: {Raylib.IsKeyDown(KeyboardKey.Q)}", 50,100, 30, Color.Blue);
         Raylib.DrawText($"E: {Raylib.IsKeyDown(KeyboardKey.E)}", 50,130, 30, Color.Blue);
         Raylib.DrawText($"InvIsShow: {_inventory.invIsShow}", 50, 40, 30, Color.Red);
-        Raylib.DrawText($"SlotPosY: {_inventory.slotsDraw}", 50, 180, 20, Color.Red);
         }
         
     }

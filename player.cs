@@ -59,15 +59,14 @@ public class Player : Sprite
         }
     }
 
-    public void Update(Inventory inventory)
+    public void Update(InventoryUI inventory)
     {
         isAlive = health > 0f;
         if(!isAlive) return;
         
-        
+        const float ACCELERATION = 800f;
+        const float DECELERATION = 1200f;
         float deltaTime = Raylib.GetFrameTime();
-        
-       
         
         direction.X = (Raylib.IsKeyDown(KeyboardKey.D) ? 1:0) - (Raylib.IsKeyDown(KeyboardKey.A) ? 1:0); 
         direction.Y = (Raylib.IsKeyDown(KeyboardKey.S) ? 1:0) - (Raylib.IsKeyDown(KeyboardKey.W) ? 1:0);
@@ -76,18 +75,19 @@ public class Player : Sprite
         {direction=Vector2.Zero;}
         
         IsRunning = direction!=Vector2.Zero && Raylib.IsKeyDown(KeyboardKey.LeftShift);
-        if(IsRunning)
-        {
-            speed = MAX_SPEED;
-        }else
-        {speed=SPEED_INIT;}
+        float TargetSpeed = IsRunning ? MAX_SPEED : SPEED_INIT;
         
-        IsWalking = direction!=Vector2.Zero && speed == SPEED_INIT;
+        
+        IsWalking = direction!=Vector2.Zero && !IsRunning;
         IsStopped = direction==Vector2.Zero;
-        
-
+        if (IsStopped)
+        {
+            speed = Math.Max(0,speed - DECELERATION * deltaTime);
+        }else 
+        {
+            speed = Math.Min(TargetSpeed, speed + ACCELERATION * deltaTime);
+        }
         if(IsStopped) {Animation(deltaTime, ref idleFrame);}
-       
         if (direction.Y > 0 && IsWalking) {Animation(deltaTime, ref walkFrame);}
         if (direction.Y < 0 && IsWalking) {Animation(deltaTime, ref walkFrame);}
         if (direction.Y > 0 && IsRunning) {Animation(deltaTime, ref runFrames);}
