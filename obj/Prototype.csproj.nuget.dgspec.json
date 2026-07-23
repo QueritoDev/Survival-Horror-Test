@@ -46,9 +46,21 @@
           "framework": "net10.0",
           "targetAlias": "net10.0",
           "dependencies": {
+            "ImGui.NET": {
+              "target": "Package",
+              "version": "[1.91.6.1, )"
+            },
+            "RayGUI-cs": {
+              "target": "Package",
+              "version": "[2.0.5, )"
+            },
             "Raylib-cs": {
               "target": "Package",
               "version": "[8.0.0, )"
+            },
+            "rlImgui-cs": {
+              "target": "Package",
+              "version": "[3.2.0, )"
             }
           },
           "imports": [

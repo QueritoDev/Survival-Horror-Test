@@ -1,9 +1,11 @@
 using System;
 using System.Collections.Specialized;
 using System.Data;
+using System.Diagnostics;
 using System.Numerics;
 using System.Security.Cryptography.X509Certificates;
 using Raylib_cs;
+using RayGUI_cs;
 
 namespace Players;
 
@@ -17,14 +19,29 @@ public class Player : Sprite
     int runFrames = 0;
     float frameTimer = 0f;
     float frameDuration = 0.1f;
+    const float MAX_STAMINA = 100f;
+    const float STAMINA_INIT = 100f;
+    const float timerStamina = 50f;
+    private float _stamina = STAMINA_INIT;
+    const float STAMINA_REGEN_DELAY = 2.1f;
+    float staminaRegenTimer = 0f;
+    public float Stamina 
+    {
+        get => _stamina;
+        private set => _stamina = Math.Clamp (value, 0f, MAX_STAMINA);
+    }
+    
+    bool HaveStamina = true;
+    bool NoStamina = false;
+    
     const float SPEED_INIT = 350f;
-    const float MAX_SPEED = 700f;
+    const float MAX_SPEED = 450f;
     const float STOPPED = 0f;
-    float health = 100f;
+    public float Health { get; private set;} = 100f;
     public bool isAlive = true;
-    bool IsWalking = false;
-    bool IsStopped = true;
-    bool IsRunning = false;
+    public bool IsWalking {get; private set;} = false;
+    public bool IsStopped {get; private set;} = true;
+    public bool IsRunning {get; private set;} = false;
     
 
     public Player(Vector2 posInit) : base (posInit, SPEED_INIT)
@@ -37,6 +54,8 @@ public class Player : Sprite
         texBackIdle = Raylib.LoadTexture(Path.Combine("sprites", "player_char", "back", "Bowllingguychibiback-Idle.png"));
         texBackWalking = Raylib.LoadTexture(Path.Combine("sprites", "player_char", "back", "Bowllingguychibiback-Walk.png"));
         texBackRunning = Raylib.LoadTexture(Path.Combine("sprites", "player_char", "back", "Bowllingguychibiback-Run.png"));
+
+
 
         Raylib.SetTextureFilter(texFrontIdle, TextureFilter.Point);
         Raylib.SetTextureFilter(texFrontWalking, TextureFilter.Point);
@@ -55,13 +74,12 @@ public class Player : Sprite
         {
             frameTimer = 0f;
             _frameWalk = (_frameWalk+1) % totalFrames;
-            
         }
     }
 
     public void Update(InventoryUI inventory)
     {
-        isAlive = health > 0f;
+        isAlive = Health > 0f;
         if(!isAlive) return;
         
         const float ACCELERATION = 800f;
@@ -71,28 +89,45 @@ public class Player : Sprite
         direction.X = (Raylib.IsKeyDown(KeyboardKey.D) ? 1:0) - (Raylib.IsKeyDown(KeyboardKey.A) ? 1:0); 
         direction.Y = (Raylib.IsKeyDown(KeyboardKey.S) ? 1:0) - (Raylib.IsKeyDown(KeyboardKey.W) ? 1:0);
         
-        if(inventory.invIsShow)
+        if(inventory.InvIsShow)
         {direction=Vector2.Zero;}
-        
-        IsRunning = direction!=Vector2.Zero && Raylib.IsKeyDown(KeyboardKey.LeftShift);
-        float TargetSpeed = IsRunning ? MAX_SPEED : SPEED_INIT;
-        
-        
+        HaveStamina = Stamina>0;
+        NoStamina = Stamina<=0;
+
+        IsRunning = HaveStamina && direction!=Vector2.Zero && Raylib.IsKeyDown(KeyboardKey.LeftShift);
         IsWalking = direction!=Vector2.Zero && !IsRunning;
         IsStopped = direction==Vector2.Zero;
-        if (IsStopped)
-        {
-            speed = Math.Max(0,speed - DECELERATION * deltaTime);
-        }else 
-        {
+
+        float TargetSpeed = IsRunning ? MAX_SPEED : SPEED_INIT;
+        
+        if(IsStopped)
+            speed = Math.Max(0, speed - DECELERATION * deltaTime);
+        else
             speed = Math.Min(TargetSpeed, speed + ACCELERATION * deltaTime);
+
+        if(IsRunning)
+        {
+            Stamina = Math.Max(0, Stamina - timerStamina * deltaTime); // trava em 0, nunca negativo
+            staminaRegenTimer = STAMINA_REGEN_DELAY;
         }
+        else
+        {
+            if(NoStamina && staminaRegenTimer > 0)
+            {
+                staminaRegenTimer -= deltaTime; // aguardando o delay
+            }
+            else
+            {
+                float regenRate = IsWalking ? (timerStamina - 30f) : timerStamina;
+                Stamina = Math.Min(MAX_STAMINA, Stamina + regenRate * deltaTime);
+            }
+        }
+
         if(IsStopped) {Animation(deltaTime, ref idleFrame);}
         if (direction.Y > 0 && IsWalking) {Animation(deltaTime, ref walkFrame);}
         if (direction.Y < 0 && IsWalking) {Animation(deltaTime, ref walkFrame);}
         if (direction.Y > 0 && IsRunning) {Animation(deltaTime, ref runFrames);}
         if (direction.Y < 0 && IsRunning) {Animation(deltaTime, ref runFrames);}
-        
         
         Move(deltaTime);
     }
@@ -100,6 +135,7 @@ public class Player : Sprite
     public void Draw()
     {
         if(!isAlive) return;
+        
         float frameWidthFront = texFrontIdle.Width / (float)totalFrames;
         float frameHeightFront = texFrontIdle.Height;
 
@@ -124,6 +160,8 @@ public class Player : Sprite
         if(IsRunning && direction.Y < 0){Raylib.DrawTextureRec(texBackRunning, frameRecRunBack, pos, Color.White);}
         
     }
+
+    
 
     public void Unload()
     {

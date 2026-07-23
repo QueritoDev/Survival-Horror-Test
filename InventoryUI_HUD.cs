@@ -10,10 +10,16 @@ public class InventoryUI
     const int COMBINE_ROWS = 2;
     const int COMBINE_COLS = 4;
     int cursorCol, cursorRow;
-    public bool invIsShow = false;
-    bool showItems = true;
-    bool showCombine = false;
-    float fadeAlpha = 0f;
+    public bool InvIsShow { get; private set; } = false;
+    public enum InventoryTab { Items, Combine }
+    private InventoryTab currentTab = InventoryTab.Items;
+    private float fadeAlpha = 0f;
+
+    public float FadeAlpha
+    {
+        get => fadeAlpha;
+        private set => fadeAlpha = Math.Clamp (value, 0f, 255f);
+    }
     
     Rectangle slotsDraw;
     float paddingInv = 15f;
@@ -46,21 +52,20 @@ public class InventoryUI
     {
         if(Raylib.IsKeyPressed(KeyboardKey.Tab))
         {
-            invIsShow = !invIsShow;
+            InvIsShow = !InvIsShow;
             Raylib.PlaySound(inv_Open);
-            
         }
         
-        if(invIsShow)
+        if(InvIsShow)
         {
-            
             cursorCol += (Raylib.IsKeyPressed(KeyboardKey.D) ? 1:0) - (Raylib.IsKeyPressed(KeyboardKey.A) ? 1:0);
             cursorRow += (Raylib.IsKeyPressed(KeyboardKey.S) ? 1:0) - (Raylib.IsKeyPressed(KeyboardKey.W) ? 1:0);
-            if (showItems)
+            
+            if (currentTab == InventoryTab.Items)
             {
                 cursorCol = Math.Clamp(cursorCol, 0, GRID_COLS - 1);
                 cursorRow = Math.Clamp(cursorRow, 0, GRID_ROWS - 1);
-            }else if(showCombine)
+            }else if(currentTab == InventoryTab.Combine)
             {
                 cursorCol = Math.Clamp(cursorCol, 0, COMBINE_COLS - 1);
                 cursorRow = Math.Clamp(cursorRow, 0, COMBINE_ROWS - 1);
@@ -72,14 +77,12 @@ public class InventoryUI
          
             if(Raylib.IsKeyPressed(KeyboardKey.Q))
             {
-                showCombine = false;
-                showItems = true;
+                currentTab = InventoryTab.Items;
                 Raylib.PlaySound(inv_switchSection);
             }
             if(Raylib.IsKeyPressed(KeyboardKey.E))
             {
-                showCombine = true;
-                showItems = false;
+                currentTab = InventoryTab.Combine;
                 Raylib.PlaySound(inv_switchSection);
             }
 
@@ -90,13 +93,8 @@ public class InventoryUI
 
     public void Update(float dt)
     {
-        if(invIsShow && fadeAlpha <255f)
-            fadeAlpha += 2500f * dt;
-        
-        if(!invIsShow && fadeAlpha >0f)
-            fadeAlpha -= 2500f * dt;
-
-        fadeAlpha = Math.Clamp(fadeAlpha, 0f, 255f);
+        if(InvIsShow && FadeAlpha <255f) FadeAlpha += 2500f * dt;
+        if(!InvIsShow && FadeAlpha >0f) FadeAlpha -= 2500f * dt;
     }
 
     public void Draw()
@@ -114,12 +112,12 @@ public class InventoryUI
         if (fadeAlpha > 0)
         {
             DrawVignette();
-            if(showItems)
+            if (currentTab == InventoryTab.Items)
             {
                 Raylib.DrawTextureV(inv_ItemsUI, posInventory, corFade);
                 DrawSlots(GRID_ROWS, GRID_COLS, false, offsetX, offsetY, slotW, slotH, gapX, gapY, corFade);
             }
-            if(showCombine)
+            if (currentTab == InventoryTab.Combine)
             {
                 Raylib.DrawTextureV(inv_CombineUI, posInventory, corFade);
                 DrawSlots(COMBINE_ROWS, COMBINE_COLS, true, offsetX, offsetY, slotW, slotH, gapX, gapY, corFade);
@@ -150,7 +148,7 @@ public class InventoryUI
                 Xs_pos = new Vector2 (X_positionX, X_positionY);
                 Raylib.DrawTextEx(UI_Menu, "X", Xs_pos, 20, 0, Color.Gray);
                 Raylib.DrawRectangleLinesEx(slotsDraw, 2, corfade);
-                Item currentItem = inventory.GetItem(line, colum, fromCombine);
+                Item currentItem = inventory[line, colum, fromCombine];
                 if(line == cursorRow && colum == cursorCol)
                 {Raylib.DrawRectangleGradientV((int)posSlots.X, (int)posSlots.Y, (int)sizeFillColor.X, (int)sizeFillColor.Y, whiteFull, dark);}
                 if(currentItem.type != ItemType.None)
@@ -160,10 +158,14 @@ public class InventoryUI
 
                         Raylib.DrawTexturePro(currentItem.icon, src, dest, Vector2.Zero, 0f, Color.White);
                 }
-                Raylib.DrawText($"Cursor_Row:{cursorRow}", 50,50, 50, Color.Green);
-                Raylib.DrawText($"Cursor_Col:{cursorCol}", 50,100, 50, Color.Green);
+                
             }
-        }    
+        }
+        if(Program.isShowDebug)
+        {
+        Raylib.DrawText($"Cursor_Row:{cursorRow}", 50,160, 30, Color.Green);
+        Raylib.DrawText($"Cursor_Col:{cursorCol}", 50,190, 30, Color.Green);
+        } 
     }
 
     public void DrawVignette()

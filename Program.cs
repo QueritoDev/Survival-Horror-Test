@@ -1,8 +1,11 @@
 ﻿using System.Numerics;
 using Players;
 using Raylib_cs;
+using ImGuiNET;
+using rlImGui_cs;
 
-internal static class Program
+
+public static class Program
 {
     // STAThread is required if you deploy using NativeAOT on Windows
     // See https://github.com/raylib-cs/raylib-cs/issues/301
@@ -14,6 +17,10 @@ internal static class Program
         Raylib.InitWindow(1280, 720, "Survival Horror - Learning");
         Raylib.InitAudioDevice();
         Raylib.SetTargetFPS(100);
+
+        rlImGui.Setup();
+
+        HUD _Hud = new HUD();
         Camera2D cam = new Camera2D();
         Player rbz = new Player(new Vector2(500,500));
         Inventory inventory = new Inventory();
@@ -31,42 +38,31 @@ internal static class Program
             inventoryUI.Input();
             rbz.Update(inventoryUI);
             cam.Target = (rbz.pos);
+            if(Raylib.IsKeyPressed(KeyboardKey.F5))
+            isShowDebug = !isShowDebug;
             
             Raylib.BeginDrawing();
                 Raylib.ClearBackground(Color.White);
+                
+
                 Raylib.BeginMode2D(cam);
                     rbz.Draw();
-                    
                 Raylib.DrawText("Hello, world!", 400, 400, 20, Color.Black);
                 Raylib.EndMode2D();
             
-            DebugGame(rbz, inventoryUI);
             inventoryUI.Draw();
+            _Hud.DrawStaminaBAR(100, rbz.Stamina);
+            rlImGui.Begin();
+            DebugGame.OpenWindow();
+                DebugGame.PlayerSection(rbz.speed, rbz.Health, rbz.Stamina, rbz.IsStopped, rbz.IsWalking, rbz.IsRunning, rbz.pos);
+                DebugGame.InputSection(rbz.direction);
+            DebugGame.CloseWindow();
+            rlImGui.End();
             Raylib.EndDrawing();
         }
         rbz.Unload();
         inventoryUI.Unload();
+        rlImGui.Shutdown();
         Raylib.CloseWindow();
-    }
-
-    public static void DebugGame(Player _player, InventoryUI _inventory)
-    {
-        
-        if(Raylib.IsKeyPressed(KeyboardKey.F5))
-            isShowDebug = !isShowDebug;
-        if(isShowDebug)
-        {
-        Raylib.DrawText($"Speed: {_player.speed}", 184, 680, 30, Color.Green);
-        Raylib.DrawText($"Shift: {Raylib.IsKeyDown(KeyboardKey.LeftShift)}", 50,560, 30, Color.Blue);
-        Raylib.DrawText($"W: {Raylib.IsKeyDown(KeyboardKey.W)}", 50,590, 30, Color.Blue);
-        Raylib.DrawText($"S: {Raylib.IsKeyDown(KeyboardKey.S)}", 50,620, 30, Color.Blue);
-        Raylib.DrawText($"A: {Raylib.IsKeyDown(KeyboardKey.A)}", 50,650, 30, Color.Blue);
-        Raylib.DrawText($"D: {Raylib.IsKeyDown(KeyboardKey.D)}", 50,680, 30, Color.Blue);
-        Raylib.DrawText($"TAB: {Raylib.IsKeyDown(KeyboardKey.Tab)}", 50,70, 30, Color.Blue);
-        Raylib.DrawText($"Q: {Raylib.IsKeyDown(KeyboardKey.Q)}", 50,100, 30, Color.Blue);
-        Raylib.DrawText($"E: {Raylib.IsKeyDown(KeyboardKey.E)}", 50,130, 30, Color.Blue);
-        Raylib.DrawText($"InvIsShow: {_inventory.invIsShow}", 50, 40, 30, Color.Red);
-        }
-        
     }
 }

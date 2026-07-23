@@ -33,9 +33,9 @@ public class Inventory
         AddItem(pistol);
     }
 
-    public Item GetItem(int line, int colum, bool fromCombine = false)
+    public Item this[int line, int colum, bool fromCombine = false]
     {
-        return fromCombine ? combineGrid[line, colum] : itemGrid[line,colum];
+        get => fromCombine ? combineGrid[line, colum] : itemGrid[line,colum];
     }
     public bool AddItem(Item newItem)
     {
