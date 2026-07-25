@@ -4,6 +4,8 @@
 * Default item added in inventory
 * The player's speed gradually increases, for both walking and running.
 * REMOVE Items pressing "X" on Keyboard
+* GameState Added
+* Main Menu and Pause system added (Press "ESC" on Keyboard)
 
 A simple project featuring:
 * With debug information
