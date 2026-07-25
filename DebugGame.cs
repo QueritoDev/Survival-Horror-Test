@@ -28,6 +28,8 @@ public class DebugGame
             ImGui.Text($"IsWalking: {_walk}");
             ImGui.Text($"IsRunning: {_run}");
         }
+
+        
     }
 
     public static void InputSection(Vector2 _direction)
@@ -37,6 +39,11 @@ public class DebugGame
         ImGui.Text($"S: {_direction.Y>0}");
         ImGui.Text($"A: {_direction.X<0}");
         ImGui.Text($"D: {_direction.X>0}");
+    }
+
+    public static void HUD_Health(float _endAngle,float _percentage)
+    {
+        
     }
 }
 

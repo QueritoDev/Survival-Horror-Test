@@ -161,7 +161,6 @@ public class Player : Sprite
         
     }
 
-    
 
     public void Unload()
     {
