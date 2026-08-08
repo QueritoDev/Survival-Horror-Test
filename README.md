@@ -1,8 +1,8 @@
 ## PROTOTYPE SURVIVAL HORROR -- IN BUILD ##
 ## UPDATES
-* Real separation between "Items" and "Combine" in inventory
-* Default item added in inventory
-* The player's speed gradually increases, for both walking and running.
+* LightShader Effect ADDED!!
+    - Now there is a light source around the character while the rest of the world is dark, thereby bringing an aspect of 2D       survival horror to this project.
+* Improved code
 * REMOVE Items pressing "X" on Keyboard
 * GameState Added
 * Main Menu and Pause system added (Press "ESC" on Keyboard)
