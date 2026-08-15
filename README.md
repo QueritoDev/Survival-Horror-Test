@@ -1,4 +1,11 @@
 ## PROTOTYPE SURVIVAL HORROR -- IN BUILD ##
+##INPUT SETTINGS
+* Movement -> WASD
+* Run -> Shift
+* Inventory -> TAB
+* Pause -> ESC
+  * Menu -> M
+
 ## UPDATES
 * Real separation between "Items" and "Combine" in inventory
 * Default item added in inventory
