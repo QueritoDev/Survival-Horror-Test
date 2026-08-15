@@ -1,5 +1,5 @@
 ## PROTOTYPE SURVIVAL HORROR -- IN BUILD ##
-##INPUT SETTINGS
+## INPUT SETTINGS
 * Movement -> WASD
 * Run -> Shift
 * Inventory -> TAB
